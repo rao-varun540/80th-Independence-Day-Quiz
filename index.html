@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>80th Independence Day Quiz 🇮🇳</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#ff9933,#fff,#138808);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+.quiz{
+  width:100%;
+  max-width:600px;
+  background:white;
+  border-radius:25px;
+  padding:25px;
+  box-shadow:0 10px 35px #555;
+  text-align:center;
+}
+h1{color:#ff6600;margin-bottom:5px}
+.subtitle{color:#555;margin-bottom:20px}
+.timer{
+  font-size:28px;
+  font-weight:bold;
+  color:#d00;
+  margin:10px;
+}
+.progress{
+  height:10px;
+  background:#ddd;
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.progress-bar{
+  height:100%;
+  background:#138808;
+  width:0%;
+  transition:.3s;
+}
+.question{
+  font-size:21px;
+  font-weight:bold;
+  margin:20px 0;
+}
+.option{
+  display:block;
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  border:2px solid #ddd;
+  border-radius:12px;
+  background:#f8f8f8;
+  font-size:17px;
+  cursor:pointer;
+}
+.option:hover{background:#ffe5cc}
+.correct{background:#b8f5b8!important;border-color:green}
+.wrong{background:#ffb8b8!important;border-color:red}
+button{
+  border:0;
+  border-radius:12px;
+  padding:13px 25px;
+  font-size:17px;
+  background:#ff9933;
+  color:white;
+  cursor:pointer;
+  margin-top:10px;
+}
+button:hover{opacity:.85}
+#result{display:none}
+.score{
+  font-size:30px;
+  font-weight:bold;
+  color:#138808;
+}
+.flag{font-size:45px}
+</style>
+</head>
+
+<body>
+
+<div class="quiz">
+
+<div id="quizBox">
+
+<div class="flag">🇮🇳</div>
+
+<h1>80th Independence Day Quiz</h1>
+<div class="subtitle">Happy 80th Independence Day! 🇮🇳</div>
+
+<div id="questionNumber"></div>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="timer">⏱️ <span id="time">5</span>s</div>
+
+<div class="question" id="question"></div>
+
+<div id="options"></div>
+
+</div>
+
+<div id="result">
+<div class="flag">🇮🇳</div>
+<h1>Quiz Completed! 🎉</h1>
+<p class="score" id="finalScore"></p>
+<p id="message"></p>
+<button onclick="location.reload()">Play Again 🔄</button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:"When did India gain independence?",
+o:["15 August 1947","26 January 1950","2 October 1947","14 August 1947"],
+a:0
+},
+
+{
+q:"Who was the first Prime Minister of independent India?",
+o:["Mahatma Gandhi","Jawaharlal Nehru","Sardar Patel","Subhas Chandra Bose"],
+a:1
+},
+
+{
+q:"Who gave the famous 'Tryst with Destiny' speech?",
+o:["Mahatma Gandhi","Dr. B. R. Ambedkar","Jawaharlal Nehru","Rajendra Prasad"],
+a:2
+},
+
+{
+q:"Who is popularly known as the Father of the Nation?",
+o:["Sardar Patel","Mahatma Gandhi","Bhagat Singh","Bal Gangadhar Tilak"],
+a:1
+},
+
+{
+q:"What is the national animal of India?",
+o:["Lion","Elephant","Royal Bengal Tiger","Leopard"],
+a:2
+},
+
+{
+q:"What is the national bird of India?",
+o:["Peacock","Eagle","Sparrow","Parrot"],
+a:0
+},
+
+{
+q:"Who designed the Indian national flag?",
+o:["Pingali Venkayya","Rabindranath Tagore","B. R. Ambedkar","Sardar Patel"],
+a:0
+},
+
+{
+q:"What is the national anthem of India?",
+o:["Vande Mataram","Jana Gana Mana","Saare Jahan Se Achha","Ae Mere Watan"],
+a:1
+},
+
+{
+q:"Who wrote 'Vande Mataram'?",
+o:["Bankim Chandra Chattopadhyay","Rabindranath Tagore","Sarojini Naidu","Subhas Chandra Bose"],
+a:0
+},
+
+{
+q:"Which movement was launched by Mahatma Gandhi in 1942?",
+o:["Non-Cooperation Movement","Quit India Movement","Civil Disobedience Movement","Swadeshi Movement"],
+a:1
+},
+
+{
+q:"Who is known as the Iron Man of India?",
+o:["Jawaharlal Nehru","Sardar Vallabhbhai Patel","Bhagat Singh","Lal Bahadur Shastri"],
+a:1
+},
+
+{
+q:"Who was the first President of India?",
+o:["Dr. Rajendra Prasad","Dr. S. Radhakrishnan","Jawaharlal Nehru","Zakir Husain"],
+a:0
+},
+
+{
+q:"Where is the Red Fort located?",
+o:["Mumbai","New Delhi","Kolkata","Chennai"],
+a:1
+},
+
+{
+q:"Which day is celebrated as India's Republic Day?",
+o:["15 August","26 January","2 October","14 November"],
+a:1
+},
+
+{
+q:"How many years of independence does India celebrate in 2026?",
+o:["78 years","79 years","80 years","81 years"],
+a:2
+}
+
+];
+
+let current=0;
+let score=0;
+let time=5;
+let timer;
+
+function loadQuestion(){
+
+clearInterval(timer);
+
+time=5;
+document.getElementById("time").textContent=time;
+
+document.getElementById("questionNumber").textContent=
+"Question "+(current+1)+" of "+questions.length;
+
+document.getElementById("progressBar").style.width=
+((current)/questions.length*100)+"%";
+
+document.getElementById("question").textContent=
+questions[current].q;
+
+const options=document.getElementById("options");
+options.innerHTML="";
+
+questions[current].o.forEach((option,index)=>{
+
+const btn=document.createElement("button");
+
+btn.className="option";
+btn.textContent=option;
+
+btn.onclick=()=>selectAnswer(index,btn);
+
+options.appendChild(btn);
+
+});
+
+timer=setInterval(()=>{
+
+time--;
+document.getElementById("time").textContent=time;
+
+if(time<=0){
+
+clearInterval(timer);
+selectAnswer(-1,null);
+
+}
+
+},1000);
+
+}
+
+function selectAnswer(index,clicked){
+
+clearInterval(timer);
+
+const buttons=document.querySelectorAll(".option");
+
+buttons.forEach((btn,i)=>{
+
+btn.disabled=true;
+
+if(i===questions[current].a)
+btn.classList.add("correct");
+
+if(i===index && index!==questions[current].a)
+btn.classList.add("wrong");
+
+});
+
+if(index===questions[current].a){
+score++;
+}
+
+setTimeout(()=>{
+
+current++;
+
+if(current<questions.length){
+
+loadQuestion();
+
+}else{
+
+showResult();
+
+}
+
+},700);
+
+}
+
+function showResult(){
+
+document.getElementById("quizBox").style.display="none";
+document.getElementById("result").style.display="block";
+
+document.getElementById("finalScore").textContent=
+"Your Score: "+score+" / "+questions.length;
+
+let message="";
+
+if(score>=13)
+message="🏆 Outstanding! You are a true Indian history champion!";
+
+else if(score>=10)
+message="🎉 Excellent! Great knowledge of India!";
+
+else if(score>=7)
+message="👍 Good job! Keep learning about India!";
+
+else
+message="🇮🇳 Nice try! Learn more and play again!";
+
+document.getElementById("message").textContent=message;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+  </html>
